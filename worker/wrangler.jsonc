@@ -1,0 +1,28 @@
+{
+  "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
+  "name": "storefront-xray",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-28",
+  "compatibility_flags": [],
+
+  /**
+   * CORS: Set ALLOWED_ORIGINS to your GitHub Pages URL before production deploy.
+   * Example: "https://youruser.github.io"
+   * Leave "*" for local development only.
+   */
+  "vars": {
+    "ALLOWED_ORIGINS": "https://jcorcione.github.io"
+  },
+
+  /**
+   * Cache: Uses the Workers Cache API (caches.default) — no KV or paid tier needed.
+   * Reports are cached per normalized domain for 3600 seconds.
+   */
+
+  /**
+   * Observability: Tail Workers logging disabled by default to avoid storing user data.
+   */
+  "observability": {
+    "enabled": false
+  }
+}

@@ -1,0 +1,98 @@
+[
+  {
+    "label": "Riverton WY – Registered Agent Hub",
+    "street": "3140 w main st",
+    "city": "riverton",
+    "state": "wy",
+    "zip": "82501",
+    "note": "High-volume Wyoming registered agent address used by thousands of LLCs"
+  },
+  {
+    "label": "Sheridan WY – 30 N Gould",
+    "street": "30 n gould st",
+    "city": "sheridan",
+    "state": "wy",
+    "zip": "82801",
+    "note": "Popular Wyoming registered agent / mail-forwarding hub"
+  },
+  {
+    "label": "Sheridan WY – 1309 Coffeen Ave",
+    "street": "1309 coffeen ave",
+    "city": "sheridan",
+    "state": "wy",
+    "zip": "82801",
+    "note": "High-volume Wyoming mail-drop / registered agent address"
+  },
+  {
+    "label": "Cheyenne WY – 1712 Pioneer Ave",
+    "street": "1712 pioneer ave",
+    "city": "cheyenne",
+    "state": "wy",
+    "zip": "82001",
+    "note": "Wyoming registered agent service hub"
+  },
+  {
+    "label": "Cheyenne WY – 1603 Capitol Ave",
+    "street": "1603 capitol ave",
+    "city": "cheyenne",
+    "state": "wy",
+    "zip": "82001",
+    "note": "Wyoming registered agent service hub"
+  },
+  {
+    "label": "Casper WY – 5830 E 2nd St",
+    "street": "5830 e 2nd st",
+    "city": "casper",
+    "state": "wy",
+    "zip": "82609",
+    "note": "Wyoming mail-drop / virtual office hub"
+  },
+  {
+    "label": "Albuquerque NM – 1209 Mountain Rd Pl NE",
+    "street": "1209 mountain rd pl ne",
+    "city": "albuquerque",
+    "state": "nm",
+    "zip": "87110",
+    "note": "New Mexico registered agent address used by shell LLCs"
+  },
+  {
+    "label": "Dover DE – 8 The Green",
+    "street": "8 the green",
+    "city": "dover",
+    "state": "de",
+    "zip": "19901",
+    "note": "Delaware registered agent hub near state capitol"
+  },
+  {
+    "label": "Wilmington DE – 1209 Orange St",
+    "street": "1209 orange st",
+    "city": "wilmington",
+    "state": "de",
+    "zip": "19801",
+    "note": "Delaware registered agent address (CT Corporation)"
+  },
+  {
+    "label": "Lewes DE – 16192 Coastal Hwy",
+    "street": "16192 coastal hwy",
+    "city": "lewes",
+    "state": "de",
+    "zip": "19958",
+    "note": "Delaware mail-drop / registered agent hub"
+  },
+  {
+    "label": "Wilmington DE – 251 Little Falls Dr",
+    "street": "251 little falls dr",
+    "city": "wilmington",
+    "state": "de",
+    "zip": "19808",
+    "note": "Delaware registered agent address (Corporation Service Company)"
+  },
+  {
+    "label": "St. Petersburg FL – 7901 4th St N",
+    "street": "7901 4th st n",
+    "city": "st. petersburg",
+    "state": "fl",
+    "zip": "33702",
+    "note": "Florida virtual office / registered agent hub"
+  }
+]

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — Storefront X-Ray</title>
+  <meta name="description" content="Storefront X-Ray privacy policy: zero URL logging, zero tracking cookies, stateless server-side inspection." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container">
+    <div class="header-inner">
+      <div class="logo-mark" aria-hidden="true">🔍</div>
+      <div>
+        <div class="site-name">Storefront X-Ray</div>
+        <div class="site-tagline">Social Ad Risk Scanner</div>
+      </div>
+      <nav class="header-links">
+        <a href="index.html">← Back to Scanner</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="container" style="max-width:640px; padding-top:2rem; padding-bottom:4rem;">
+    <div class="scanner-card" style="text-align:left;">
+      <h1 style="font-size:1.5rem; font-weight:800; margin-bottom:1.25rem;">Privacy Policy</h1>
+      <p style="color:var(--text-muted); font-size:0.8rem; margin-bottom:1.75rem;">Last updated: 2024 — Phase 1</p>
+
+      <section style="margin-bottom:1.75rem;">
+        <h2 style="font-size:1rem; font-weight:700; margin-bottom:0.5rem;">1. What We Collect</h2>
+        <p style="color:var(--text-muted); font-size:0.9rem; line-height:1.7;">
+          <strong>Nothing personally identifiable.</strong> When you submit a URL for scanning, the following happens:
+        </p>
+        <ul style="color:var(--text-muted); font-size:0.9rem; line-height:1.8; padding-left:1.25rem; margin-top:0.5rem;">
+          <li>Your IP address is <strong>never logged</strong> or stored by our backend.</li>
+          <li>The submitted URL is processed in-memory to run passive DNS, RDAP registration lookups, and HTTP header inspections. <strong>It is never written to disk or any database.</strong></li>
+          <li>Scan results are cached at the domain level (not per-user) for up to 1 hour to reduce redundant external API calls.</li>
+        </ul>
+      </section>
+
+      <section style="margin-bottom:1.75rem;">
+        <h2 style="font-size:1rem; font-weight:700; margin-bottom:0.5rem;">2. Cookies & Tracking</h2>
+        <p style="color:var(--text-muted); font-size:0.9rem; line-height:1.7;">
+          <strong>Zero tracking cookies.</strong> We set no cookies — not analytics, not session, not advertising. We load no third-party tracking scripts (no Google Analytics, Facebook Pixel, or similar).
+        </p>
+      </section>
+
+      <section style="margin-bottom:1.75rem;">
+        <h2 style="font-size:1rem; font-weight:700; margin-bottom:0.5rem;">3. Passive Checks Performed</h2>
+        <p style="color:var(--text-muted); font-size:0.9rem; line-height:1.7;">
+          Storefront X-Ray performs these <em>read-only, non-destructive</em> lookups against the domain extracted from your URL:
+        </p>
+        <ul style="color:var(--text-muted); font-size:0.9rem; line-height:1.8; padding-left:1.25rem; margin-top:0.5rem;">
+          <li><strong>Cloudflare DoH</strong> — queries public DNS-over-HTTPS for A, MX, TXT, and DMARC records.</li>
+          <li><strong>RDAP</strong> — queries the public RDAP registry (rdap.org) for domain registration date and registrar.</li>
+          <li><strong>HTTP HEAD/GET</strong> — fetches the URL to inspect public HTTP headers and scan visible HTML text for risk signals. We do not interact with any login forms or submit any data to the target site.</li>
+        </ul>
+      </section>
+
+      <section style="margin-bottom:1.75rem;">
+        <h2 style="font-size:1rem; font-weight:700; margin-bottom:0.5rem;">4. Data Sharing</h2>
+        <p style="color:var(--text-muted); font-size:0.9rem; line-height:1.7;">
+          We do not sell, rent, or share any data with third parties. The passive lookups above are made directly to public internet services (Cloudflare, RDAP, and the target domain itself).
+        </p>
+      </section>
+
+      <section style="margin-bottom:1.75rem;">
+        <h2 style="font-size:1rem; font-weight:700; margin-bottom:0.5rem;">5. Infrastructure</h2>
+        <p style="color:var(--text-muted); font-size:0.9rem; line-height:1.7;">
+          The scanner backend runs on <strong>Cloudflare Workers</strong> (serverless, no persistent runtime state) and the frontend is served from <strong>GitHub Pages</strong>. Both platforms have their own privacy policies which govern infrastructure-level logging.
+        </p>
+      </section>
+
+      <section style="margin-bottom:1.75rem;">
+        <h2 style="font-size:1rem; font-weight:700; margin-bottom:0.5rem;">6. Children's Privacy</h2>
+        <p style="color:var(--text-muted); font-size:0.9rem; line-height:1.7;">
+          Storefront X-Ray does not knowingly collect information from anyone under 13. The service processes only URLs — no personal information is requested.
+        </p>
+      </section>
+
+      <section>
+        <h2 style="font-size:1rem; font-weight:700; margin-bottom:0.5rem;">7. Contact</h2>
+        <p style="color:var(--text-muted); font-size:0.9rem; line-height:1.7;">
+          Questions about this policy? Open an issue on the <a href="https://github.com" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">GitHub repository</a>.
+        </p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>
+      <a href="index.html">← Back to Storefront X-Ray</a>
+      &nbsp;|&nbsp;
+      Zero URL logging. Zero tracking cookies. Stateless server-side inspection.
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,6 @@
+# Phase 1 requires NO API keys.
+# This file is a placeholder for future phases.
+# Copy to .dev.vars (never commit .dev.vars) if you add secrets later.
+
+# Example for future use:
+# SOME_API_KEY=your_key_here

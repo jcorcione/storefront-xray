@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Storefront X-Ray — Social Ad Risk Scanner</title>
+  <meta name="description" content="Paste any TikTok or Facebook ad storefront URL. Storefront X-Ray runs passive DNS, RDAP, and header checks to surface burner-store risk signals instantly — no login required." />
+
+  <!-- Canonical / social -->
+  <meta property="og:title" content="Storefront X-Ray — Zero-Cost Social Ad Risk Scanner" />
+  <meta property="og:description" content="Scan any storefront link before you buy. Passive checks. No tracking. No login." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- ══════════════════════════════════ HEADER ══════════════════════════════════ -->
+<header class="site-header">
+  <div class="container">
+    <div class="header-inner">
+      <div class="logo-mark" aria-hidden="true">🔍</div>
+      <div>
+        <div class="site-name">Storefront X-Ray</div>
+        <div class="site-tagline">Social Ad Risk Scanner</div>
+      </div>
+      <nav class="header-links">
+        <a href="privacy.html">Privacy</a>
+        <a href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════ MAIN ══════════════════════════════════ -->
+<main>
+  <div class="container">
+
+    <!-- Hero -->
+    <section class="hero">
+      <h1>Is that ad store a <span>scam?</span></h1>
+      <p>Paste the product URL from any TikTok or Facebook ad. We run passive DNS, RDAP, and header checks — no browser extension, no login, zero tracking.</p>
+    </section>
+
+    <!-- Scanner Card -->
+    <section class="scanner-card" aria-label="URL Scanner">
+      <form id="scan-form" novalidate>
+        <div class="form-group">
+          <label for="url-input">Storefront or Product URL <span style="color:var(--sev-critical)">*</span></label>
+          <input
+            type="url"
+            id="url-input"
+            name="url"
+            placeholder="https://suspiciousdeal.shop/products/sneakers"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            required
+          />
+        </div>
+
+        <!-- Optional ad URL -->
+        <button type="button" class="optional-toggle" id="optional-toggle" aria-expanded="false" aria-controls="optional-fields">
+          <i class="chevron">▶</i>
+          <span>Add TikTok / Social Ad URL (optional — detects burner handles)</span>
+        </button>
+        <div class="optional-fields" id="optional-fields" role="region">
+          <div class="form-group">
+            <label for="ad-url-input">TikTok / Social Ad URL</label>
+            <input
+              type="url"
+              id="ad-url-input"
+              name="adUrl"
+              placeholder="https://www.tiktok.com/@user84545f909331/video/1234567890"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+            />
+          </div>
+        </div>
+
+        <button type="submit" class="btn-scan" id="btn-scan">🔍 Scan This Storefront</button>
+
+        <div class="loading-status" id="loading-status" aria-live="polite" role="status">
+          <div class="spinner" aria-hidden="true"></div>
+          <span id="loading-text">Running passive DNS, RDAP &amp; header checks…</span>
+        </div>
+
+        <div class="error-banner" id="error-banner" role="alert" aria-live="assertive"></div>
+      </form>
+    </section>
+
+    <!-- Results Panel -->
+    <section class="results-panel" id="results-panel" aria-label="Scan Results" aria-live="polite">
+
+      <!-- Score Card -->
+      <div class="score-card" id="score-card">
+        <div class="score-gauge">
+          <div class="score-number" id="score-number">—</div>
+          <div class="score-label">Risk Score (0–100)</div>
+          <div class="score-bar-wrap">
+            <div class="score-bar-fill" id="score-bar"></div>
+          </div>
+        </div>
+        <div class="verdict-banner" id="verdict-banner">—</div>
+        <div class="score-meta" id="score-meta"></div>
+        <div class="score-actions">
+          <button class="btn-secondary" id="btn-copy">📋 Copy Shareable Report</button>
+          <button class="btn-secondary" id="btn-new-scan">🔄 Scan Another URL</button>
+        </div>
+      </div>
+
+      <!-- Safe Retailer Callout (shown when score >= 50) -->
+      <div class="safe-callout" id="safe-callout" aria-label="Verified Retailers">
+        <div class="safe-callout-title">🛡️ Looking for this product safely? Compare verified retailers</div>
+        <div class="safe-retailers-grid" id="safe-retailers-grid"></div>
+      </div>
+
+      <!-- Evidence Breakdown by Category -->
+      <div id="findings-by-category"></div>
+
+      <!-- Raw Telemetry Drawer -->
+      <div class="telemetry-drawer">
+        <button class="telemetry-toggle" id="telemetry-toggle" aria-expanded="false" aria-controls="telemetry-body">
+          <span>Raw Telemetry (JSON)</span>
+          <span class="chevron">▼</span>
+        </button>
+        <div class="telemetry-body" id="telemetry-body" role="region">
+          <pre id="telemetry-pre"></pre>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+</main>
+
+<!-- ══════════════════════════════════ FOOTER ══════════════════════════════════ -->
+<footer class="site-footer">
+  <div class="container">
+    <p>
+      Storefront X-Ray performs <strong>passive checks only</strong> — no logins, no stored data.
+      &nbsp;|&nbsp;
+      <a href="privacy.html">Privacy Policy</a>
+      &nbsp;|&nbsp;
+      <a href="https://github.com" target="_blank" rel="noopener noreferrer">Source Code</a>
+    </p>
+  </div>
+</footer>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
