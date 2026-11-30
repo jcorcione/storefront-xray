@@ -254,12 +254,19 @@
     }, 350);
     urlInput.value = "";
     adUrlInput.value = "";
+    if (window.location.search) {
+      history.replaceState(null, "", window.location.pathname);
+    }
     urlInput.focus();
   });
 
   // ---- Form submit ----
   scanForm.addEventListener("submit", async (e) => {
     e.preventDefault();
+    await runScan();
+  });
+
+  async function runScan() {
     clearError();
 
     const url = urlInput.value.trim();
@@ -281,6 +288,16 @@
       showError("Please enter a valid http:// or https:// URL.");
       urlInput.focus();
       return;
+    }
+
+    // Update URL bar for shareable link
+    try {
+      const shareParams = new URLSearchParams();
+      shareParams.set("url", url);
+      if (adUrl) shareParams.set("adUrl", adUrl);
+      history.replaceState(null, "", `${window.location.pathname}?${shareParams.toString()}`);
+    } catch {
+      // Ignore history errors in restricted contexts
     }
 
     setLoading(true, "Running passive DNS, RDAP & header checks…");
@@ -325,7 +342,24 @@
         showError(`Scan failed: ${err.message}`);
       }
     }
-  });
+  }
+
+  // ---- Auto-scan from ?url= query parameter ----
+  (function initFromQuery() {
+    const params = new URLSearchParams(window.location.search);
+    const qUrl = params.get("url");
+    const qAdUrl = params.get("adUrl");
+    if (qUrl) {
+      urlInput.value = qUrl;
+      if (qAdUrl) {
+        adUrlInput.value = qAdUrl;
+        optionalFields.classList.add("open");
+        optionalToggle.classList.add("open");
+        optionalToggle.setAttribute("aria-expanded", "true");
+      }
+      runScan();
+    }
+  })();
 
   // ---- Helpers ----
   function escHtml(str) {
@@ -362,7 +396,8 @@
     lines.push("── About This Report ──────────────────");
     lines.push("Storefront X-Ray performs passive checks only.");
     lines.push("Zero stored data. Zero tracking cookies.");
-    lines.push("https://github.com/storefront-xray");
+    const shareUrl = `${window.location.origin}${window.location.pathname}?url=${encodeURIComponent(data.cleanUrl || urlInput.value.trim())}`;
+    lines.push(`Re-run / Share: ${shareUrl}`);
     lines.push("═══════════════════════════════════════");
 
     return lines.join("\n");
