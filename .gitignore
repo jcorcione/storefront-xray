@@ -13,6 +13,9 @@ node_modules/
 dist/
 .wrangler/
 
+# Video renders & HyperFrames projects (local media)
+videos/
+
 # OS
 .DS_Store
 Thumbs.db
