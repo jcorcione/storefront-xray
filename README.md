@@ -130,8 +130,8 @@ storefront-xray/
 │   │   ├── ssrf.ts          # URL sanitizer & SSRF guard
 │   │   ├── scoring.ts       # Deterministic 0-100 risk engine
 │   │   └── checks/
-│   │       ├── dns.ts       # Cloudflare DoH (A, MX, TXT, DMARC, www)
-│   │       ├── rdap.ts      # RDAP domain age & registrar
+│   │       ├── dns.ts       # Cloudflare DoH (A, MX, TXT, DMARC, NS, www)
+│   │       ├── rdap.ts      # Authoritative RDAP (Verisign .com/.net + rdap.org fallback)
 │   │       ├── httpProbe.ts # HTTP headers & HTML passive scan
 │   │       └── maildrop.ts  # Mail-drop address matcher
 │   └── test/
@@ -154,16 +154,22 @@ storefront-xray/
 |---|---|---|---|
 | Domain < 30 days old | domain | critical | +30 |
 | Domain 30–90 days old | domain | high | +15 |
+| Domain 90–270 days old | domain | medium | +20 |
 | 1-year term + age < 90 days | domain | medium | +5 |
+| 1-year registration term (≤ 370 days, non-mature) | domain | low | +10 |
+| RDAP registration data unavailable | domain | low | +10 |
 | No MX records | infrastructure | critical | +20 |
 | Missing SPF + DMARC | infrastructure | medium | +10 |
 | www returns NXDOMAIN | infrastructure | medium | +10 |
 | Low TTL on Render/Vercel/Netlify IP | infrastructure | low | +5 |
+| HiChina / Alibaba Cloud registrar or NS | infrastructure | high | +25 |
 | Hotlinked Shopify CDN on non-Shopify host | storefront | critical | +25 |
 | Paid-ad disclaimer boilerplate | storefront | medium | +10 |
+| Missing legal identity on native Shopify | storefront | medium | +15 |
 | Known mail-drop / registered-agent address | entity | high | +20 |
 | Paid-ad click-ID in URL (ttclid/fbclid) | entity | low | +5 |
 | Auto-generated burner social handle | entity | high | +15 |
+| Compound dropship ad-funnel pattern | entity | high | +15 |
 
 **Risk Tiers:** `0–24` LOW_RISK · `25–49` CAUTION · `50–74` HIGH_RISK · `75–100` CRITICAL_RISK
 
