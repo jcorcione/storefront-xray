@@ -153,10 +153,10 @@ storefront-xray/
 | Signal | Category | Severity | Points |
 |---|---|---|---|
 | Domain < 30 days old | domain | critical | +30 |
-| Domain 30–90 days old | domain | high | +15 |
-| Domain 90–270 days old | domain | medium | +20 |
-| 1-year term + age < 90 days | domain | medium | +5 |
-| 1-year registration term (≤ 370 days, non-mature) | domain | low | +10 |
+| Domain 30–90 days old | domain | high | +25 |
+| Domain 90–270 days old | domain | medium | +15 |
+| 1-year term + age < 90 days | domain | medium | +10 |
+| 1-year registration term (≤ 370 days, non-mature) | domain | low | +5 |
 | RDAP registration data unavailable | domain | low | +10 |
 | No MX records | infrastructure | critical | +20 |
 | Missing SPF + DMARC | infrastructure | medium | +10 |

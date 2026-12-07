@@ -17,6 +17,7 @@ const cleanDns = (): DnsResult => ({
   hasDmarc: true,
   hasWww: true,
   wwwNxdomain: false,
+  nameservers: [],
 });
 
 const cleanRdap = (ageDays: number, termDays = 365): RdapResult => ({
@@ -26,6 +27,7 @@ const cleanRdap = (ageDays: number, termDays = 365): RdapResult => ({
   registrar: "NameCheap, Inc.",
   registrationDate: new Date(Date.now() - ageDays * 86_400_000).toISOString(),
   expirationDate: new Date(Date.now() + termDays * 86_400_000).toISOString(),
+  nameservers: [],
 });
 
 const cleanHttp = (): HttpProbeResult => ({
@@ -77,7 +79,7 @@ describe("computeScore – domain age signals", () => {
     expect(result.score).toBeGreaterThanOrEqual(30);
   });
 
-  it("adds 15 points for domain 30-90 days old", () => {
+  it("adds 25 points for domain 30-90 days old", () => {
     const result = computeScore({
       dns: cleanDns(),
       rdap: cleanRdap(60),
@@ -88,10 +90,23 @@ describe("computeScore – domain age signals", () => {
     });
     expect(result.findings.some((f) => f.id === "domain_age_high")).toBe(true);
     const domainFinding = result.findings.find((f) => f.id === "domain_age_high");
+    expect(domainFinding?.points).toBe(25);
+  });
+
+  it("adds 15 points for domain 90-270 days old", () => {
+    const result = computeScore({
+      dns: cleanDns(),
+      rdap: cleanRdap(180),
+      http: cleanHttp(),
+      maildrop: noMaildrop(),
+      hasPaidAdTelemetry: false,
+      burnerSocialHandle: false,
+    });
+    const domainFinding = result.findings.find((f) => f.id === "DOMAIN_UNDER_270D");
     expect(domainFinding?.points).toBe(15);
   });
 
-  it("adds short-term bonus for 1-year registration on new domain", () => {
+  it("adds short-term bonus (+10) for 1-year registration on new domain (< 90d)", () => {
     const result = computeScore({
       dns: cleanDns(),
       rdap: cleanRdap(60, 365),
@@ -100,7 +115,21 @@ describe("computeScore – domain age signals", () => {
       hasPaidAdTelemetry: false,
       burnerSocialHandle: false,
     });
-    expect(result.findings.some((f) => f.id === "domain_short_term")).toBe(true);
+    const shortFinding = result.findings.find((f) => f.id === "domain_short_term");
+    expect(shortFinding?.points).toBe(10);
+  });
+
+  it("adds +5 for 1-year registration on domain 90-364 days old", () => {
+    const result = computeScore({
+      dns: cleanDns(),
+      rdap: cleanRdap(180, 365),
+      http: cleanHttp(),
+      maildrop: noMaildrop(),
+      hasPaidAdTelemetry: false,
+      burnerSocialHandle: false,
+    });
+    const oneYearFinding = result.findings.find((f) => f.id === "ONE_YEAR_REG_TERM");
+    expect(oneYearFinding?.points).toBe(5);
   });
 
   it("does not add short-term bonus for multi-year registration", () => {
@@ -406,8 +435,8 @@ describe("computeScore – mature domain calibration (>= 365 days)", () => {
     expect(mxFinding?.points).toBe(20);
     expect(mxFinding?.severity).toBe("critical");
     expect(result.findings.some((f) => f.id === "infra_no_email_auth")).toBe(true);
-    // 20 + 10 (no email auth) + 10 (ONE_YEAR_REG_TERM on 364d) = 40 → CAUTION
-    expect(result.score).toBe(40);
+    // 20 + 10 (no email auth) + 5 (ONE_YEAR_REG_TERM on 364d) = 35 → CAUTION
+    expect(result.score).toBe(35);
     expect(result.tier).toBe("CAUTION");
   });
 
@@ -463,7 +492,7 @@ describe("computeScore – mature domain calibration (>= 365 days)", () => {
 });
 
 describe("computeScore – aluckgoodbuy.com fixture", () => {
-  it("scores 85 for aluckgoodbuy.com HiChina dropship funnel", () => {
+  it("scores 75 (CRITICAL_RISK) for aluckgoodbuy.com HiChina dropship funnel", () => {
     const dns = cleanDns();
     dns.nameservers = ["dns17.hichina.com", "dns18.hichina.com"];
 
@@ -490,7 +519,7 @@ describe("computeScore – aluckgoodbuy.com fixture", () => {
       burnerSocialHandle: false,
     });
 
-    expect(result.score).toBe(85);
+    expect(result.score).toBe(75);
     expect(result.tier).toBe("CRITICAL_RISK");
     expect(result.findings.some((f) => f.id === "DOMAIN_UNDER_270D")).toBe(true);
     expect(result.findings.some((f) => f.id === "ONE_YEAR_REG_TERM")).toBe(true);
@@ -507,7 +536,7 @@ describe("computeScore – CRITICAL_RISK burner store fixture", () => {
    *
    * Triggered signals:
    *   domain_age_critical  +30 (22 days old)
-   *   domain_short_term    +5  (1-year term, age < 90)
+   *   domain_short_term    +10 (1-year term, age < 90)
    *   infra_no_mx          +20 (no MX)
    *   infra_no_email_auth  +10 (no SPF + no DMARC)
    *   infra_www_nxdomain   +10 (www NXDOMAIN)
@@ -515,7 +544,7 @@ describe("computeScore – CRITICAL_RISK burner store fixture", () => {
    *   storefront_shopify_spoof +25 (hotlinked Shopify CDN on non-Shopify host)
    *   entity_maildrop      +20 (Riverton WY address)
    *   ─────────────────────────
-   *   Total (pre-clamp)    125 → clamped to 100
+   *   Total (pre-clamp)    130 → clamped to 100
    */
   it("burner store fixture scores >= 75 and is CRITICAL_RISK", () => {
     const dns: DnsResult = {
@@ -528,6 +557,7 @@ describe("computeScore – CRITICAL_RISK burner store fixture", () => {
       hasDmarc: false,
       hasWww: false,
       wwwNxdomain: true,
+      nameservers: [],
     };
 
     const rdap: RdapResult = {
@@ -537,6 +567,7 @@ describe("computeScore – CRITICAL_RISK burner store fixture", () => {
       registrar: "NameCheap",
       registrationDate: new Date(Date.now() - 22 * 86_400_000).toISOString(),
       expirationDate: new Date(Date.now() + 365 * 86_400_000).toISOString(),
+      nameservers: [],
     };
 
     const http: HttpProbeResult = {

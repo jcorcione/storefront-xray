@@ -1,6 +1,11 @@
-# Phase 1 requires NO API keys.
-# This file is a placeholder for future phases.
-# Copy to .dev.vars (never commit .dev.vars) if you add secrets later.
+# Storefront X-Ray Worker local secrets example
+# Copy to .dev.vars (never commit .dev.vars) or push to Cloudflare via `npx wrangler secret put`.
 
-# Example for future use:
-# SOME_API_KEY=your_key_here
+# RapidAPI Proxy Secret (generated in RapidAPI Provider Dashboard -> Security)
+# RAPIDAPI_PROXY_SECRET=replace_with_rapidapi_proxy_secret
+
+# Comma-separated direct commercial API keys (passed via X-API-Key header)
+# API_KEYS=sxr_live_key_1,sxr_live_key_2
+
+# Optional override for public unauthenticated rate limit per 15-minute window (default: 20)
+# PUBLIC_RATE_LIMIT=20

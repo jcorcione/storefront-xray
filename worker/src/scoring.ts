@@ -73,7 +73,7 @@ export function computeScore(inputs: ScoreInputs): ScoreResult {
         id: "domain_age_high",
         category: "domain",
         severity: "high",
-        points: 15,
+        points: 25,
         title: "Domain registered < 90 days ago",
         detail: `Domain is ${age} days old. Legitimate stores typically operate for months before heavy ad spend.`,
       });
@@ -82,7 +82,7 @@ export function computeScore(inputs: ScoreInputs): ScoreResult {
         id: "DOMAIN_UNDER_270D",
         category: "domain",
         severity: "medium",
-        points: 20,
+        points: 15,
         title: "Domain registered < 270 days ago",
         detail: `Domain is ${age} days old. Relatively new domains (< 9 months) carry elevated risk for transient ad-driven storefronts.`,
       });
@@ -98,7 +98,7 @@ export function computeScore(inputs: ScoreInputs): ScoreResult {
         id: "domain_short_term",
         category: "domain",
         severity: "medium",
-        points: 5,
+        points: 10,
         title: "1-year registration term on a new domain",
         detail:
           "Short registration term combined with a new domain suggests minimal long-term commitment.",
@@ -108,7 +108,7 @@ export function computeScore(inputs: ScoreInputs): ScoreResult {
         id: "ONE_YEAR_REG_TERM",
         category: "domain",
         severity: "low",
-        points: 10,
+        points: 5,
         title: "1-year registration term",
         detail:
           "Domain is registered for a single year (≤ 370 days), indicating minimal long-term commitment.",

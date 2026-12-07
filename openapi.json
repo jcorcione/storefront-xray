@@ -1,0 +1,175 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Storefront X-Ray API",
+    "version": "1.1.0",
+    "description": "Zero-cost passive risk scanner for social-ad storefronts. Runs parallel DNS (DoH), authoritative RDAP, HTTP header/HTML probing, and registered-agent mail-drop checks to compute a deterministic 0-100 burner-store risk score.",
+    "contact": {
+      "name": "Storefront X-Ray",
+      "url": "https://jcorcione.github.io/storefront-xray/"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://storefront-xray.gigawerx.workers.dev",
+      "description": "Cloudflare Workers Production Edge"
+    }
+  ],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "summary": "Health check",
+        "operationId": "getHealth",
+        "responses": {
+          "200": {
+            "description": "Service is healthy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "example": "ok" },
+                    "version": { "type": "string", "example": "1.1.0" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/analyze": {
+      "post": {
+        "summary": "Scan a storefront URL for burner-store risk signals",
+        "operationId": "analyzeStorefront",
+        "security": [
+          {},
+          { "ApiKeyAuth": [] }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["url"],
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "example": "https://suspiciousdeal.shop/products/sneakers"
+                  },
+                  "adUrl": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "Optional TikTok or social ad URL used to detect auto-generated burner social handles.",
+                    "example": "https://www.tiktok.com/@user84545f909331/video/1234567890"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Deterministic risk score and passive telemetry",
+            "headers": {
+              "X-Cache": {
+                "schema": { "type": "string", "enum": ["HIT", "MISS"] }
+              },
+              "X-Auth-Tier": {
+                "schema": { "type": "string", "enum": ["public", "api_key", "rapidapi"] }
+              },
+              "X-RateLimit-Remaining": {
+                "schema": { "type": "string" }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyzeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid URL or SSRF-blocked target",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "429": {
+            "description": "Public rate limit exceeded (20 requests per 15 minutes)",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key"
+      }
+    },
+    "schemas": {
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": { "type": "string" }
+        }
+      },
+      "Finding": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "category": { "type": "string", "enum": ["domain", "infrastructure", "storefront", "entity"] },
+          "severity": { "type": "string", "enum": ["critical", "high", "medium", "low", "info"] },
+          "points": { "type": "integer" },
+          "title": { "type": "string" },
+          "detail": { "type": "string" }
+        }
+      },
+      "AnalyzeResponse": {
+        "type": "object",
+        "properties": {
+          "apex": { "type": "string", "example": "suspiciousdeal.shop" },
+          "cleanUrl": { "type": "string", "example": "https://suspiciousdeal.shop/products/sneakers" },
+          "score": {
+            "type": "object",
+            "properties": {
+              "score": { "type": "integer", "minimum": 0, "maximum": 100 },
+              "tier": { "type": "string", "enum": ["LOW_RISK", "CAUTION", "HIGH_RISK", "CRITICAL_RISK"] },
+              "tierLabel": { "type": "string" },
+              "findings": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/Finding" }
+              }
+            }
+          },
+          "dns": { "type": "object", "nullable": true },
+          "rdap": { "type": "object", "nullable": true },
+          "http": { "type": "object", "nullable": true },
+          "maildrop": { "type": "object", "nullable": true },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "hasPaidAdTelemetry": { "type": "boolean" },
+              "burnerSocialHandle": { "type": "boolean" },
+              "cachedAt": { "type": "string", "format": "date-time" },
+              "version": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

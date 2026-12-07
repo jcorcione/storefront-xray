@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How to Check If a Website Is Legit (5 Passive Signals) — Storefront X-Ray</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="description" content="Learn how to check if an online store is legit in 10 seconds using passive RDAP domain age, MX email records, SPF/DMARC, and footer address verification." />
+  <link rel="canonical" href="https://jcorcione.github.io/storefront-xray/guides/check-website-legit.html" />
+  <meta property="og:url" content="https://jcorcione.github.io/storefront-xray/guides/check-website-legit.html" />
+  <meta property="og:title" content="How to Check If a Website Is Legit — Storefront X-Ray" />
+  <meta property="og:description" content="5 fast technical checks to spot fake online stores before entering your card." />
+  <meta property="og:type" content="article" />
+  <link rel="stylesheet" href="../styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What is the fastest way to check if a shopping website is legit?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Check its RDAP domain registration age and DNS MX records. Real businesses rarely operate on domains registered less than 90 days ago with no email infrastructure."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is an HTTPS padlock enough to trust a storefront?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Free TLS certificates take seconds to issue automatically, so virtually every modern scam store uses HTTPS."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container">
+    <div class="header-inner">
+      <a href="../index.html" style="display:flex;align-items:center;gap:0.75rem;text-decoration:none;color:inherit;">
+        <img src="../favicon.svg" alt="" class="logo-mark" width="32" height="32" aria-hidden="true" />
+        <div>
+          <div class="site-name">Storefront X-Ray</div>
+          <div class="site-tagline">Social Ad Risk Scanner</div>
+        </div>
+      </a>
+      <nav class="header-links">
+        <a href="../index.html">Scanner</a>
+        <a href="tiktok-shop-scam-checker.html">TikTok Guide</a>
+        <a href="../privacy.html">Privacy</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="container">
+    <div class="guide-breadcrumb"><a href="../index.html">Home</a> &rsaquo; How to Check If a Website Is Legit</div>
+
+    <article class="guide-article">
+      <h1>How to Check If a Website Is Legit Before Buying</h1>
+      <p>Every browser shows an HTTPS padlock today, which only means your connection is encrypted—not that the merchant will ship your order. Use Storefront X-Ray below to inspect five objective infrastructure signals in one pass.</p>
+
+      <form class="quick-scan-inline" action="../index.html" method="get">
+        <input type="url" name="url" placeholder="https://store-to-verify.com" required aria-label="Website URL to verify" />
+        <button type="submit">Check Website Now</button>
+      </form>
+
+      <h2>The 5-Point Legitimacy Checklist</h2>
+      <ul>
+        <li><strong>1. Domain Registration Age (RDAP):</strong> Authoritative registry records show exact creation and expiration dates. Domains under 30–90 days old running aggressive discounts are high risk.</li>
+        <li><strong>2. Email Infrastructure (MX, SPF, DMARC):</strong> Established merchants configure MX records to handle customer support and order receipts. Missing MX on a young domain is a critical signal.</li>
+        <li><strong>3. Subdomain &amp; TTL Hygiene:</strong> Missing <code>www</code> records (NXDOMAIN) combined with low-TTL PaaS hosting points to single-use landing pages.</li>
+        <li><strong>4. Platform Authenticity:</strong> Verify whether checkout trust badges actually belong to the hosting platform rather than being hotlinked from another brand.</li>
+        <li><strong>5. Real Physical Identity:</strong> Watch out for empty legal footers or street addresses shared by hundreds of unrelated LLCs at registered-agent hubs.</li>
+      </ul>
+
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-item">
+        <div class="faq-q">Is an HTTPS padlock enough to trust a storefront?</div>
+        <p>No. TLS certificates are free and automated on every hosting provider. Always verify domain age and DNS infrastructure instead.</p>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Can developers integrate Storefront X-Ray checks into another app?</div>
+        <p>Yes. Storefront X-Ray runs on a lightweight Cloudflare Worker JSON API documented via OpenAPI 3.0 for RapidAPI and direct API-key access.</p>
+      </div>
+    </article>
+
+    <section class="guides-section" aria-label="All Guides">
+      <div class="section-heading">Platform-Specific Scam Guides</div>
+      <div class="guides-grid">
+        <a class="guide-card" href="tiktok-shop-scam-checker.html">
+          <div class="guide-card-title">TikTok Ad &amp; Shop Scam Checker</div>
+          <div class="guide-card-desc">Spot auto-generated handles and ttclid ad funnels.</div>
+        </a>
+        <a class="guide-card" href="facebook-ad-store-scam-checker.html">
+          <div class="guide-card-title">Facebook &amp; Instagram Ad Store Checker</div>
+          <div class="guide-card-desc">Inspect Meta ad storefronts and mail-drop addresses.</div>
+        </a>
+        <a class="guide-card" href="shopify-scam-store-checker.html">
+          <div class="guide-card-title">Shopify Scam Store &amp; Badge Spoof Guide</div>
+          <div class="guide-card-desc">Detect spoofed checkout badges and missing policies.</div>
+        </a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>
+      Storefront X-Ray performs <strong>passive checks only</strong> — no logins, no stored data.
+      &nbsp;|&nbsp; <a href="../index.html">Run Scanner</a>
+      &nbsp;|&nbsp; <a href="https://tooledout.com" target="_blank" rel="noopener noreferrer">tooledout.com</a>
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>

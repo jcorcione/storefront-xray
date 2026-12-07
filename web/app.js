@@ -177,10 +177,79 @@
     }
   }
 
-  // ---- Render safe retailers ----
-  function renderSafeCallout(score) {
+  // ---- Product keyword extractor for verified Amazon search ----
+  function extractProductQuery(rawUrl) {
+    if (!rawUrl) return "";
+    try {
+      const parsed = new URL(rawUrl);
+      const segments = parsed.pathname
+        .split("/")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const genericSlugs = new Set([
+        "products",
+        "product",
+        "collections",
+        "collection",
+        "pages",
+        "shop",
+        "store",
+        "item",
+        "items",
+        "p",
+        "dp",
+        "en",
+        "us",
+      ]);
+      const candidate = [...segments]
+        .reverse()
+        .find((seg) => !genericSlugs.has(seg.toLowerCase()) && !/^\d+$/.test(seg));
+      if (!candidate) return "";
+      const cleaned = decodeURIComponent(candidate)
+        .replace(/\.(html?|php|aspx?)$/i, "")
+        .replace(/[-_]+/g, " ")
+        .replace(/[^a-zA-Z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+      return cleaned.length >= 3 ? cleaned.slice(0, 64) : "";
+    } catch {
+      return "";
+    }
+  }
+
+  // ---- Render safe retailers & Amazon Associates card ----
+  function renderSafeCallout(score, cleanUrl) {
     if (score >= 50) {
       safeRetailersGrid.innerHTML = "";
+      const tag = (typeof CONFIG !== "undefined" && CONFIG.AMAZON_ASSOCIATES_TAG) || "primepicks00d-20";
+      const disclosure =
+        (typeof CONFIG !== "undefined" && CONFIG.AMAZON_DISCLOSURE) ||
+        "As an Amazon Associate, we earn from qualifying purchases.";
+      const productQuery = extractProductQuery(cleanUrl || urlInput.value.trim());
+
+      const amazonUrl = productQuery
+        ? `https://www.amazon.com/s?k=${encodeURIComponent(productQuery)}&tag=${encodeURIComponent(tag)}`
+        : `https://www.amazon.com/?tag=${encodeURIComponent(tag)}`;
+
+      const amazonCard = document.createElement("a");
+      amazonCard.className = "safe-amazon-card";
+      amazonCard.href = amazonUrl;
+      amazonCard.target = "_blank";
+      amazonCard.rel = "noopener noreferrer sponsored";
+      amazonCard.innerHTML = `
+        <div class="safe-amazon-top">
+          <span class="safe-amazon-badge">Verified Alternative</span>
+          <span class="safe-amazon-cta">Check on Amazon →</span>
+        </div>
+        <div class="safe-amazon-title">${
+          productQuery
+            ? `Search "${escHtml(productQuery)}" on Amazon`
+            : "Find verified sellers on Amazon"
+        }</div>
+        <div class="safe-amazon-note">A-to-z Guarantee, verified seller reviews &amp; real return policy</div>
+      `;
+      safeRetailersGrid.appendChild(amazonCard);
+
       const retailers = (typeof CONFIG !== "undefined" && CONFIG.SAFE_RETAILERS) || [];
       for (const r of retailers) {
         const link = document.createElement("a");
@@ -194,6 +263,16 @@
         `;
         safeRetailersGrid.appendChild(link);
       }
+
+      let disclosureEl = document.getElementById("safe-disclosure");
+      if (!disclosureEl) {
+        disclosureEl = document.createElement("p");
+        disclosureEl.id = "safe-disclosure";
+        disclosureEl.className = "safe-disclosure";
+        safeCallout.appendChild(disclosureEl);
+      }
+      disclosureEl.textContent = disclosure;
+
       safeCallout.classList.add("visible");
     } else {
       safeCallout.classList.remove("visible");
@@ -204,7 +283,7 @@
   function renderResults(data) {
     renderScore(data);
     renderFindings(data);
-    renderSafeCallout(data.score.score);
+    renderSafeCallout(data.score.score, data.cleanUrl);
 
     // Telemetry JSON
     telemetryPre.textContent = JSON.stringify(data, null, 2);

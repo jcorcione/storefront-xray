@@ -9,10 +9,29 @@
   <meta name="description" content="Paste any TikTok or Facebook ad storefront URL. Storefront X-Ray runs passive DNS, RDAP, and header checks to surface burner-store risk signals instantly — no login required." />
 
   <!-- Canonical / social -->
+  <link rel="canonical" href="https://jcorcione.github.io/storefront-xray/" />
+  <meta property="og:url" content="https://jcorcione.github.io/storefront-xray/" />
   <meta property="og:title" content="Storefront X-Ray — Zero-Cost Social Ad Risk Scanner" />
   <meta property="og:description" content="Scan any storefront link before you buy. Passive checks. No tracking. No login." />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Storefront X-Ray",
+    "url": "https://jcorcione.github.io/storefront-xray/",
+    "applicationCategory": "SecurityApplication",
+    "operatingSystem": "Web",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "description": "Free passive DNS, RDAP domain-age, and storefront header scanner that spots burner TikTok and Facebook ad stores."
+  }
+  </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="stylesheet" href="styles.css" />
@@ -29,8 +48,9 @@
         <div class="site-tagline">Social Ad Risk Scanner</div>
       </div>
       <nav class="header-links">
+        <a href="guides/check-website-legit.html">Guides</a>
         <a href="privacy.html">Privacy</a>
-        <a href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/jcorcione/storefront-xray" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
     </div>
   </div>
@@ -138,6 +158,29 @@
 
     </section>
 
+    <!-- Scam-Check Guides (Static SEO Hub) -->
+    <section class="guides-section" aria-label="Scam-Check Guides">
+      <div class="section-heading">Storefront Scam-Check Guides</div>
+      <div class="guides-grid">
+        <a class="guide-card" href="guides/tiktok-shop-scam-checker.html">
+          <div class="guide-card-title">TikTok Ad &amp; Shop Scam Checker</div>
+          <div class="guide-card-desc">Spot auto-generated burner handles, ttclid funnels, and 14-day domains before checkout.</div>
+        </a>
+        <a class="guide-card" href="guides/facebook-ad-store-scam-checker.html">
+          <div class="guide-card-title">Facebook &amp; Instagram Ad Store Checker</div>
+          <div class="guide-card-desc">How to verify Meta ad storefronts using RDAP registration age, MX records, and agent addresses.</div>
+        </a>
+        <a class="guide-card" href="guides/shopify-scam-store-checker.html">
+          <div class="guide-card-title">Shopify Scam Store &amp; Badge Spoof Guide</div>
+          <div class="guide-card-desc">Detect fake Shopify checkout badges, missing legal policies, and HiChina dropship funnels.</div>
+        </a>
+        <a class="guide-card" href="guides/check-website-legit.html">
+          <div class="guide-card-title">How to Check If a Website Is Legit</div>
+          <div class="guide-card-desc">5 passive technical signals anyone can inspect in seconds without installing extensions.</div>
+        </a>
+      </div>
+    </section>
+
   </div>
 </main>
 
@@ -149,7 +192,9 @@
       &nbsp;|&nbsp;
       <a href="privacy.html">Privacy Policy</a>
       &nbsp;|&nbsp;
-      <a href="https://github.com" target="_blank" rel="noopener noreferrer">Source Code</a>
+      <a href="https://tooledout.com" target="_blank" rel="noopener noreferrer">tooledout.com</a>
+      &nbsp;|&nbsp;
+      <a href="https://github.com/jcorcione/storefront-xray" target="_blank" rel="noopener noreferrer">Source Code</a>
     </p>
   </div>
 </footer>

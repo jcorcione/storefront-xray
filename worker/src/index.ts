@@ -8,6 +8,7 @@ import { checkRdap } from "./checks/rdap.js";
 import { checkHttpProbe } from "./checks/httpProbe.js";
 import { checkMaildrop } from "./checks/maildrop.js";
 import { computeScore } from "./scoring.js";
+import { authenticateRequest, checkPublicRateLimit } from "./auth.js";
 import type {
   AnalyzeRequest,
   AnalyzeResponse,
@@ -19,9 +20,12 @@ import type {
 
 export interface Env {
   ALLOWED_ORIGINS: string;
+  RAPIDAPI_PROXY_SECRET?: string;
+  API_KEYS?: string;
+  PUBLIC_RATE_LIMIT?: string;
 }
 
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
 const CACHE_TTL = 3600; // seconds
 
 function corsHeaders(origin: string | null, allowedOrigins: string): Record<string, string> {
@@ -42,7 +46,8 @@ function corsHeaders(origin: string | null, allowedOrigins: string): Record<stri
   return {
     "Access-Control-Allow-Origin": acao,
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Headers": "Content-Type, X-API-Key, X-RapidAPI-Proxy-Secret",
+    "Access-Control-Expose-Headers": "X-Cache, X-Auth-Tier, X-RateLimit-Remaining",
     "Access-Control-Max-Age": "86400",
   };
 }
@@ -88,19 +93,56 @@ export default {
 
 async function handleAnalyze(
   request: Request,
-  _env: Env,
+  env: Env,
   cors: Record<string, string>
 ): Promise<Response> {
+  const cache = caches.default;
+
+  // 0. Authenticate tier & enforce public edge rate limit
+  const auth = authenticateRequest(request, env);
+  const authHeaders: Record<string, string> = {
+    "X-Auth-Tier": auth.tier,
+  };
+
+  if (!auth.bypassRateLimit) {
+    const parsedLimit = env.PUBLIC_RATE_LIMIT
+      ? parseInt(env.PUBLIC_RATE_LIMIT, 10)
+      : undefined;
+    const rl = await checkPublicRateLimit(request, cache, parsedLimit);
+    authHeaders["X-RateLimit-Remaining"] = String(rl.remaining);
+
+    if (!rl.allowed) {
+      return jsonResponse(
+        {
+          error:
+            "Public rate limit exceeded (20 scans per 15 minutes). Use an API key or RapidAPI for higher limits.",
+        },
+        429,
+        {
+          ...cors,
+          ...authHeaders,
+          "Retry-After": String(rl.retryAfter),
+        }
+      );
+    }
+  }
+
   // 1. Parse body
   let body: AnalyzeRequest;
   try {
     body = (await request.json()) as AnalyzeRequest;
   } catch {
-    return jsonResponse({ error: "Invalid JSON body" }, 400, cors);
+    return jsonResponse({ error: "Invalid JSON body" }, 400, {
+      ...cors,
+      ...authHeaders,
+    });
   }
 
   if (!body.url || typeof body.url !== "string") {
-    return jsonResponse({ error: "Missing required field: url" }, 400, cors);
+    return jsonResponse({ error: "Missing required field: url" }, 400, {
+      ...cors,
+      ...authHeaders,
+    });
   }
 
   // 2. SSRF guard & URL sanitization
@@ -109,7 +151,10 @@ async function handleAnalyze(
     sanitized = sanitizeUrl(body.url, body.adUrl);
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : "Invalid URL";
-    return jsonResponse({ error: msg }, 400, cors);
+    return jsonResponse({ error: msg }, 400, {
+      ...cors,
+      ...authHeaders,
+    });
   }
 
   const { apex, cleanUrl, hasPaidAdTelemetry, burnerSocialHandle } = sanitized;
@@ -118,12 +163,12 @@ async function handleAnalyze(
   const cacheKey = new Request(
     `https://storefront-xray-cache.internal/domain/${apex}`
   );
-  const cache = caches.default;
   const cached = await cache.match(cacheKey);
   if (cached) {
-    const cachedData = await cached.json() as AnalyzeResponse;
+    const cachedData = (await cached.json()) as AnalyzeResponse;
     return jsonResponse(cachedData, 200, {
       ...cors,
+      ...authHeaders,
       "X-Cache": "HIT",
       "Cache-Control": `public, max-age=${CACHE_TTL}`,
     });
@@ -184,6 +229,7 @@ async function handleAnalyze(
 
   return jsonResponse(responseData, 200, {
     ...cors,
+    ...authHeaders,
     "X-Cache": "MISS",
     "Cache-Control": `public, max-age=${CACHE_TTL}`,
   });
