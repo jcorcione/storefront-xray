@@ -35,12 +35,13 @@ async function dohQuery(
 }
 
 export async function checkDns(apex: string): Promise<DnsResult> {
-  const [aRes, mxRes, txtRes, dmarcRes, wwwRes] = await Promise.allSettled([
+  const [aRes, mxRes, txtRes, dmarcRes, wwwRes, nsRes] = await Promise.allSettled([
     dohQuery(apex, "A"),
     dohQuery(apex, "MX"),
     dohQuery(apex, "TXT"),
     dohQuery(`_dmarc.${apex}`, "TXT"),
     dohQuery(`www.${apex}`, "A"),
+    dohQuery(apex, "NS"),
   ]);
 
   // ---- Apex A ----
@@ -110,6 +111,16 @@ export async function checkDns(apex: string): Promise<DnsResult> {
     }
   }
 
+  // ---- NS ----
+  const nameservers: string[] = [];
+  if (nsRes.status === "fulfilled" && nsRes.value.Answer) {
+    for (const rec of nsRes.value.Answer) {
+      if (rec.type === 2 && typeof rec.data === "string" && rec.data.trim()) {
+        nameservers.push(rec.data.trim().toLowerCase().replace(/\.$/, ""));
+      }
+    }
+  }
+
   return {
     ipv4s,
     lowestTtl,
@@ -120,5 +131,6 @@ export async function checkDns(apex: string): Promise<DnsResult> {
     hasDmarc,
     hasWww,
     wwwNxdomain,
+    nameservers,
   };
 }

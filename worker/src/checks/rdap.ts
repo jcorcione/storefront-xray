@@ -18,9 +18,14 @@ interface RdapEntity {
   ldhName?: string;
 }
 
+interface RdapNameserver {
+  ldhName?: string;
+}
+
 interface RdapDomain {
   events?: RdapEvent[];
   entities?: RdapEntity[];
+  nameservers?: RdapNameserver[];
 }
 
 function extractRegistrarName(entities?: RdapEntity[]): string | null {
@@ -44,6 +49,35 @@ function extractRegistrarName(entities?: RdapEntity[]): string | null {
   return null;
 }
 
+function extractNameservers(nameservers?: RdapNameserver[]): string[] {
+  if (!Array.isArray(nameservers)) return [];
+  const result: string[] = [];
+  for (const ns of nameservers) {
+    if (typeof ns.ldhName === "string" && ns.ldhName.trim()) {
+      result.push(ns.ldhName.trim().toLowerCase().replace(/\.$/, ""));
+    }
+  }
+  return result;
+}
+
+async function fetchRdapJson(url: string): Promise<RdapDomain | null> {
+  try {
+    const resp = await fetch(url, {
+      redirect: "follow",
+      signal: AbortSignal.timeout(4000),
+      headers: { Accept: "application/rdap+json, application/json" },
+    });
+    if (!resp.ok) return null;
+    const data = (await resp.json()) as RdapDomain;
+    const hasEvents = Array.isArray(data.events) && data.events.length > 0;
+    const hasEntities = Array.isArray(data.entities) && data.entities.length > 0;
+    if (!hasEvents && !hasEntities) return null;
+    return data;
+  } catch {
+    return null;
+  }
+}
+
 export async function checkRdap(apex: string): Promise<RdapResult> {
   const FAIL: RdapResult = {
     available: false,
@@ -52,20 +86,26 @@ export async function checkRdap(apex: string): Promise<RdapResult> {
     registrar: null,
     registrationDate: null,
     expirationDate: null,
+    nameservers: [],
   };
 
   try {
-    const resp = await fetch(`https://rdap.org/domain/${apex}`, {
-      redirect: "follow",
-      signal: AbortSignal.timeout(4000),
-      headers: { Accept: "application/rdap+json, application/json" },
-    });
+    const tld = apex.split(".").pop()?.toLowerCase() ?? "";
+    const endpoints: string[] =
+      tld === "com" || tld === "net"
+        ? [
+            `https://rdap.verisign.com/${tld}/v1/domain/${apex}`,
+            `https://rdap.org/domain/${apex}`,
+          ]
+        : [`https://rdap.org/domain/${apex}`];
 
-    if (resp.status === 404 || resp.status === 400) return FAIL; // domain not registered or unsupported TLD
+    let data: RdapDomain | null = null;
+    for (const url of endpoints) {
+      data = await fetchRdapJson(url);
+      if (data) break;
+    }
 
-    if (!resp.ok) return FAIL;
-
-    const data = (await resp.json()) as RdapDomain;
+    if (!data) return FAIL;
 
     let registrationDate: string | null = null;
     let expirationDate: string | null = null;
@@ -94,6 +134,7 @@ export async function checkRdap(apex: string): Promise<RdapResult> {
     }
 
     const registrar = extractRegistrarName(data.entities);
+    const nameservers = extractNameservers(data.nameservers);
 
     return {
       available: true,
@@ -102,6 +143,7 @@ export async function checkRdap(apex: string): Promise<RdapResult> {
       registrar,
       registrationDate,
       expirationDate,
+      nameservers,
     };
   } catch {
     return FAIL;

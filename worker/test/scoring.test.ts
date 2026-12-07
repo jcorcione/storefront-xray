@@ -301,8 +301,10 @@ describe("computeScore – risk tier classification", () => {
     // No MX (20) + paid telemetry (5) = 25
     const dns = cleanDns();
     dns.hasMx = false;
+    const rdap = cleanRdap(300);
+    rdap.registrationTermDays = 730;
     const result = computeScore({
-      dns, rdap: cleanRdap(180), http: cleanHttp(),
+      dns, rdap, http: cleanHttp(),
       maildrop: noMaildrop(), hasPaidAdTelemetry: true, burnerSocialHandle: false,
     });
     expect(result.score).toBe(25);
@@ -404,8 +406,8 @@ describe("computeScore – mature domain calibration (>= 365 days)", () => {
     expect(mxFinding?.points).toBe(20);
     expect(mxFinding?.severity).toBe("critical");
     expect(result.findings.some((f) => f.id === "infra_no_email_auth")).toBe(true);
-    // 20 + 10 = 30 → CAUTION
-    expect(result.score).toBe(30);
+    // 20 + 10 (no email auth) + 10 (ONE_YEAR_REG_TERM on 364d) = 40 → CAUTION
+    expect(result.score).toBe(40);
     expect(result.tier).toBe("CAUTION");
   });
 
@@ -426,7 +428,8 @@ describe("computeScore – mature domain calibration (>= 365 days)", () => {
     const mxFinding = result.findings.find((f) => f.id === "infra_no_mx");
     expect(mxFinding?.points).toBe(20);
     expect(result.findings.some((f) => f.id === "infra_no_email_auth")).toBe(true);
-    expect(result.score).toBe(30);
+    expect(result.findings.some((f) => f.id === "RDAP_UNAVAILABLE")).toBe(true);
+    expect(result.score).toBe(40);
   });
 
   it("when RDAP available=false, full penalties apply", () => {
@@ -441,6 +444,7 @@ describe("computeScore – mature domain calibration (>= 365 days)", () => {
       registrar: null,
       registrationDate: null,
       expirationDate: null,
+      nameservers: [],
     };
     const result = computeScore({
       dns,
@@ -453,7 +457,46 @@ describe("computeScore – mature domain calibration (>= 365 days)", () => {
 
     expect(result.findings.find((f) => f.id === "infra_no_mx")?.points).toBe(20);
     expect(result.findings.some((f) => f.id === "infra_no_email_auth")).toBe(true);
-    expect(result.score).toBe(30);
+    expect(result.findings.some((f) => f.id === "RDAP_UNAVAILABLE")).toBe(true);
+    expect(result.score).toBe(40);
+  });
+});
+
+describe("computeScore – aluckgoodbuy.com fixture", () => {
+  it("scores 85 for aluckgoodbuy.com HiChina dropship funnel", () => {
+    const dns = cleanDns();
+    dns.nameservers = ["dns17.hichina.com", "dns18.hichina.com"];
+
+    const rdap: RdapResult = {
+      available: true,
+      domainAgeDays: 177,
+      registrationTermDays: 365,
+      registrar: "Alibaba Cloud Computing Ltd. d/b/a HiChina",
+      registrationDate: new Date(Date.now() - 177 * 86_400_000).toISOString(),
+      expirationDate: new Date(Date.now() + 188 * 86_400_000).toISOString(),
+      nameservers: ["dns17.hichina.com", "dns18.hichina.com"],
+    };
+
+    const http = cleanHttp();
+    http.isNativeShopify = true;
+    http.extractedLegalText = [];
+
+    const result = computeScore({
+      dns,
+      rdap,
+      http,
+      maildrop: noMaildrop(),
+      hasPaidAdTelemetry: false,
+      burnerSocialHandle: false,
+    });
+
+    expect(result.score).toBe(85);
+    expect(result.tier).toBe("CRITICAL_RISK");
+    expect(result.findings.some((f) => f.id === "DOMAIN_UNDER_270D")).toBe(true);
+    expect(result.findings.some((f) => f.id === "ONE_YEAR_REG_TERM")).toBe(true);
+    expect(result.findings.some((f) => f.id === "HICHINA_INFRASTRUCTURE")).toBe(true);
+    expect(result.findings.some((f) => f.id === "MISSING_LEGAL_IDENTITY")).toBe(true);
+    expect(result.findings.some((f) => f.id === "COMPOUND_AD_FUNNEL_PATTERN")).toBe(true);
   });
 });
 

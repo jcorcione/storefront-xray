@@ -77,6 +77,15 @@ export function computeScore(inputs: ScoreInputs): ScoreResult {
         title: "Domain registered < 90 days ago",
         detail: `Domain is ${age} days old. Legitimate stores typically operate for months before heavy ad spend.`,
       });
+    } else if (age !== null && age < 270) {
+      add({
+        id: "DOMAIN_UNDER_270D",
+        category: "domain",
+        severity: "medium",
+        points: 20,
+        title: "Domain registered < 270 days ago",
+        detail: `Domain is ${age} days old. Relatively new domains (< 9 months) carry elevated risk for transient ad-driven storefronts.`,
+      });
     }
 
     if (
@@ -94,7 +103,29 @@ export function computeScore(inputs: ScoreInputs): ScoreResult {
         detail:
           "Short registration term combined with a new domain suggests minimal long-term commitment.",
       });
+    } else if (term !== null && term <= 370 && (age === null || age < 365)) {
+      add({
+        id: "ONE_YEAR_REG_TERM",
+        category: "domain",
+        severity: "low",
+        points: 10,
+        title: "1-year registration term",
+        detail:
+          "Domain is registered for a single year (≤ 370 days), indicating minimal long-term commitment.",
+      });
     }
+  }
+
+  if (!inputs.rdap?.available || inputs.rdap.domainAgeDays === null) {
+    add({
+      id: "RDAP_UNAVAILABLE",
+      category: "domain",
+      severity: "low",
+      points: 10,
+      title: "RDAP registration data unavailable",
+      detail:
+        "Could not retrieve authoritative domain registration age; applying baseline uncertainty penalty.",
+    });
   }
 
   // ── Infrastructure signals ──────────────────────────────────
@@ -177,6 +208,30 @@ export function computeScore(inputs: ScoreInputs): ScoreResult {
     }
   }
 
+  // ── HiChina / Alibaba Cloud Infrastructure ──────────────────
+  const combinedNs = [
+    ...(inputs.dns?.nameservers ?? []),
+    ...(inputs.rdap?.nameservers ?? []),
+  ].map((s) => s.toLowerCase());
+  const registrarLower = (inputs.rdap?.registrar ?? "").toLowerCase();
+  const isHiChina =
+    combinedNs.some((ns) => ns.includes("hichina") || ns.includes("alibaba")) ||
+    registrarLower.includes("hichina") ||
+    registrarLower.includes("alibaba") ||
+    registrarLower.includes("1599");
+
+  if (isHiChina) {
+    add({
+      id: "HICHINA_INFRASTRUCTURE",
+      category: "infrastructure",
+      severity: "high",
+      points: 25,
+      title: "HiChina / Alibaba Cloud registrar or DNS infrastructure",
+      detail:
+        "Domain uses HiChina / Alibaba Cloud registrar or nameservers, a common pattern in high-volume cross-border dropship funnels.",
+    });
+  }
+
   // ── Storefront signals ──────────────────────────────────────
   if (inputs.http) {
     const http = inputs.http;
@@ -204,6 +259,44 @@ export function computeScore(inputs: ScoreInputs): ScoreResult {
           'Page contains standard affiliate/ad disclaimer language (e.g., "not affiliated with Meta/TikTok"). Common on drop-ship landing pages.',
       });
     }
+
+    if (
+      http.isNativeShopify === true &&
+      (!http.extractedLegalText || http.extractedLegalText.length === 0)
+    ) {
+      add({
+        id: "MISSING_LEGAL_IDENTITY",
+        category: "storefront",
+        severity: "medium",
+        points: 15,
+        title: "Missing legal identity on native Shopify storefront",
+        detail:
+          "Native Shopify storefront has no extracted legal/company identity text in its footer or policies.",
+      });
+    }
+  }
+
+  // ── Compound Dropship Funnel Bonus ──────────────────────────
+  const ageDays = inputs.rdap?.domainAgeDays ?? null;
+  const noLegalText =
+    !inputs.http?.extractedLegalText ||
+    inputs.http.extractedLegalText.length === 0;
+  if (
+    inputs.rdap?.available === true &&
+    ageDays !== null &&
+    ageDays < 270 &&
+    isHiChina &&
+    noLegalText
+  ) {
+    add({
+      id: "COMPOUND_AD_FUNNEL_PATTERN",
+      category: "entity",
+      severity: "high",
+      points: 15,
+      title: "Compound dropship ad-funnel pattern",
+      detail:
+        "Young domain (< 270 days) combined with HiChina/Alibaba Cloud infrastructure and no disclosed legal identity.",
+    });
   }
 
   // ── Entity & Ad signals ─────────────────────────────────────

@@ -25,6 +25,7 @@ export interface DnsResult {
   hasDmarc: boolean;
   hasWww: boolean;
   wwwNxdomain: boolean;
+  nameservers: string[];
 }
 
 // ---- RDAP ----
@@ -35,6 +36,7 @@ export interface RdapResult {
   registrar: string | null;
   registrationDate: string | null;
   expirationDate: string | null;
+  nameservers: string[];
 }
 
 // ---- HTTP Probe ----
