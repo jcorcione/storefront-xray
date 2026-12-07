@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#0f172a"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="12.5" stroke="#1e293b" stroke-width="2"/>
+  <!-- Storefront awning & body -->
+  <path d="M16 24L19 16H45L48 24" stroke="#e2e8f0" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M16 24C16 26.5 18 28.5 20.5 28.5C23 28.5 25 26.5 25 24C25 26.5 27 28.5 29.5 28.5C32 28.5 34 26.5 34 24C34 26.5 36 28.5 38.5 28.5C41 28.5 43 26.5 43 24C43 26.5 45 28.5 47.5 28.5C48 28.5 48 24 48 24" stroke="#e2e8f0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M19 29V47C19 48.1 19.9 49 21 49H43C44.1 49 45 48.1 45 47V29" stroke="#e2e8f0" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- X-Ray scan beam -->
+  <line x1="11" y1="38" x2="53" y2="38" stroke="#22d3ee" stroke-width="3" stroke-linecap="round"/>
+  <line x1="14" y1="38" x2="50" y2="38" stroke="#67e8f9" stroke-width="6" stroke-linecap="round" opacity="0.28"/>
+  <!-- Internal X-Ray skeleton / node -->
+  <rect x="27" y="34" width="10" height="8" rx="2" stroke="#22d3ee" stroke-width="2"/>
+</svg>
